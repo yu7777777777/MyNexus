@@ -82,13 +82,13 @@ func RequireAuth(sessions *auth.SessionManager, tokens *service.TokenService, to
 					return
 				}
 				if strings.HasPrefix(raw, tokenPrefix) {
-					if userID, alias, valid := tokens.Authenticate(raw); valid {
+					if userID, role, alias, valid := tokens.Authenticate(raw); valid {
 						if isChatRequest(c.Request.URL.Path) && c.GetHeader("X-MyBooks-User-ID") != "" {
 							c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "external user identity requires the MyNexus integration token"})
 							return
 						}
 						c.Set("user_id", userID)
-						c.Set("role", "admin")
+						c.Set("role", role)
 						actor := "token"
 						if alias != "" {
 							actor = "token:" + alias
